@@ -16,9 +16,9 @@ use super::nx_json::{
     NxReleaseDockerConfiguration, VersionPrefix,
 };
 use super::ts_types::{MaybeAbsent, StringOrNumber, StringOrStrings, True, TrueOr};
-use crate::native::ipc::js;
-use crate::native::ipc::serde_value::to_value;
-use crate::native::ipc::value::{DaemonValue, JsReader, type_of};
+use crate::ipc::js;
+use crate::ipc::serde_value::to_value;
+use crate::ipc::value::{DaemonValue, JsReader, type_of};
 
 /// Keeps `null` apart from a missing key in `T | null` fields.
 fn nullable<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
