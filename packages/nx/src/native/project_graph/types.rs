@@ -1,5 +1,6 @@
 use crate::native::tasks::types::Task;
 use crate::native::types::JsInputs;
+use indexmap::IndexMap;
 use std::collections::HashMap;
 
 #[napi(object)]
@@ -34,18 +35,27 @@ pub struct Target {
     pub ready_when: Option<serde_json::Value>,
     /// `metadata.nonAtomizedTarget`, for the task orchestrator
     pub non_atomized_target: Option<String>,
+    /// `dependsOn` as JSON, for the task graph
+    pub depends_on: Option<String>,
+    pub cache: Option<bool>,
+    pub continuous: Option<bool>,
+    /// `ultracache` as JSON, for the task graph
+    pub ultracache: Option<String>,
 }
 
 #[napi(object)]
 #[derive(Default)]
 pub struct Project {
+    /// `name` in the project's configuration, which `{projectName}` reads in a task's overrides
+    pub name: Option<String>,
     pub root: String,
     #[napi(
         ts_type = "Record<string, Array<InputsInput | string | FileSetInput | RuntimeInput | EnvironmentInput | ExternalDependenciesInput | DepsOutputsInput | WorkingDirectoryInput | JsonInput>>"
     )]
     pub named_inputs: Option<HashMap<String, Vec<JsInputs>>>,
     pub tags: Option<Vec<String>>,
-    pub targets: HashMap<String, Target>,
+    /// In the order the project lists them, which orders the task graph
+    pub targets: IndexMap<String, Target>,
     /// `metadata.targetGroups`' values, for the task orchestrator
     pub target_groups: Option<Vec<Vec<String>>>,
 }
@@ -53,7 +63,8 @@ pub struct Project {
 #[napi(object)]
 #[derive(Default)]
 pub struct ProjectGraph {
-    pub nodes: HashMap<String, Project>,
+    /// In the graph's order, which orders the task graph
+    pub nodes: IndexMap<String, Project>,
     pub dependencies: HashMap<String, Vec<String>>,
     pub external_nodes: HashMap<String, ExternalNode>,
 }

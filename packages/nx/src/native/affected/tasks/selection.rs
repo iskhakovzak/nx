@@ -375,6 +375,7 @@ mod tests {
     use crate::native::test_utils::{
         edges_to, graph_of_roots as graph, hash_plans, strings, task_graph,
     };
+    use indexmap::IndexMap;
 
     /// Builds a one-task plan from the given instructions.
     fn plans(task: &str, instructions: Vec<HashInstruction>) -> HashPlans {
@@ -421,7 +422,7 @@ mod tests {
                 "production".into(),
                 vec![Either9::B("!{projectRoot}/**/*.spec.ts".into())],
             )])),
-            targets: HashMap::from([(
+            targets: IndexMap::from([(
                 "build".into(),
                 Target {
                     inputs: Some(vec![
@@ -434,7 +435,7 @@ mod tests {
             ..Default::default()
         };
         let graph = Arc::new(ProjectGraph {
-            nodes: HashMap::from([
+            nodes: IndexMap::from([
                 ("app".to_string(), project("apps/app")),
                 ("lib".to_string(), project("libs/lib")),
             ]),

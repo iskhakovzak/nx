@@ -2,6 +2,7 @@
 //! native client's graph is not copied back from JS. Mirrors
 //! `toRustProjectGraph` in `native/transform-objects.ts`.
 
+use indexmap::IndexMap;
 use napi::Either;
 use napi::bindgen_prelude::Either9;
 use std::collections::HashMap;
@@ -39,7 +40,7 @@ pub fn hashing_graph(
         }
     };
 
-    let mut nodes = HashMap::new();
+    let mut nodes = IndexMap::new();
     for (name, node) in graph
         .get("nodes")
         .and_then(DaemonValue::as_object)
@@ -77,7 +78,7 @@ pub fn hashing_graph(
 }
 
 fn project(data: &DaemonValue, executor_projects: &HashMap<String, String>) -> Result<Project> {
-    let mut targets = HashMap::new();
+    let mut targets = IndexMap::new();
     for (name, config) in data
         .get("targets")
         .and_then(DaemonValue::as_object)
@@ -96,6 +97,7 @@ fn project(data: &DaemonValue, executor_projects: &HashMap<String, String>) -> R
         None => None,
     };
     Ok(Project {
+        name: string(data.get("name")),
         root: string(data.get("root")).unwrap_or_default(),
         named_inputs,
         tags: strings(data.get("tags")),
@@ -140,6 +142,10 @@ fn target(config: &DaemonValue, executor_projects: &HashMap<String, String>) -> 
                 .get("metadata")
                 .and_then(|m| m.get("nonAtomizedTarget")),
         ),
+        depends_on: config.get("dependsOn").map(json).transpose()?,
+        cache: config.get("cache").and_then(DaemonValue::as_bool),
+        continuous: config.get("continuous").and_then(DaemonValue::as_bool),
+        ultracache: config.get("ultracache").map(json).transpose()?,
     })
 }
 

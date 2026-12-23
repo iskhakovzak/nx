@@ -1,3 +1,4 @@
+use indexmap::IndexMap;
 use napi::bindgen_prelude::*;
 use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -112,7 +113,7 @@ fn merged_named_inputs<'a>(
 /// Collects `{workspaceRoot}/…` filesets from every target's inputs, prefix stripped.
 /// `out` and `visiting` are caller-owned so the per-project loop reuses them.
 fn workspace_root_filesets<'a>(
-    targets: &'a HashMap<String, Target>,
+    targets: &'a IndexMap<String, Target>,
     named_inputs: &NamedInputs<'a>,
     visiting: &mut HashSet<&'a str>,
     out: &mut Vec<&'a str>,
@@ -203,7 +204,7 @@ mod tests {
             "projectSpecificFiles".to_string(),
             string_inputs(&["{workspaceRoot}/a.txt"]),
         )]));
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             target_with_inputs(&["projectSpecificFiles"]),
         )]);
@@ -219,7 +220,7 @@ mod tests {
     #[test]
     fn returns_projects_whose_target_input_covers_a_changed_file() {
         let mut a = project("a");
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             target_with_inputs(&["{workspaceRoot}/a.txt"]),
         )]);
@@ -235,7 +236,7 @@ mod tests {
     #[test]
     fn includes_disk_backed_filesets_in_implicit_projects() {
         let mut a = project("a");
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             Target {
                 inputs: Some(fileset_inputs(&[("{workspaceRoot}/generated", true)])),
@@ -258,7 +259,7 @@ mod tests {
     #[test]
     fn resolves_named_inputs_declared_in_nx_json() {
         let mut a = project("a");
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             target_with_inputs(&["files", "{workspaceRoot}/b.txt"]),
         )]);
@@ -315,7 +316,7 @@ mod tests {
     #[test]
     fn a_literal_fileset_covers_everything_under_it() {
         let mut a = project("a");
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             target_with_inputs(&["{workspaceRoot}/generated"]),
         )]);
@@ -335,7 +336,7 @@ mod tests {
     #[test]
     fn repeated_slashes_in_a_fileset_still_match() {
         let mut a = project("a");
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             target_with_inputs(&["{workspaceRoot}/config//**/*.json"]),
         )]);
@@ -357,7 +358,7 @@ mod tests {
     #[test]
     fn an_unparseable_fileset_matches_its_literal_path() {
         let mut a = project("a");
-        a.targets = HashMap::from([(
+        a.targets = IndexMap::from([(
             "build".to_string(),
             target_with_inputs(&["{workspaceRoot}/config/[dev.json"]),
         )]);
@@ -379,7 +380,7 @@ mod tests {
             "loop".to_string(),
             string_inputs(&["loop", "{workspaceRoot}/a.txt"]),
         )]));
-        a.targets = HashMap::from([("build".to_string(), target_with_inputs(&["loop"]))]);
+        a.targets = IndexMap::from([("build".to_string(), target_with_inputs(&["loop"]))]);
         let g = graph(vec![("a", a)]);
 
         assert_eq!(

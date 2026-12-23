@@ -529,13 +529,14 @@ mod plan_memo_tests {
     use crate::native::project_graph::types::{Project, Target};
     use crate::native::test_utils::task_graph;
     use crate::native::types::DepsOutputsInput;
+    use indexmap::IndexMap;
     use napi::bindgen_prelude::Either9;
 
     /// `app:build` reads `lib:build`'s outputs, so its plan embeds them.
     fn planner() -> HashPlanner {
         let project = |root: &str, inputs| Project {
             root: root.into(),
-            targets: HashMap::from([(
+            targets: IndexMap::from([(
                 "build".into(),
                 Target {
                     inputs: Some(inputs),
@@ -545,7 +546,7 @@ mod plan_memo_tests {
             ..Default::default()
         };
         let graph = ProjectGraph {
-            nodes: HashMap::from([
+            nodes: IndexMap::from([
                 (
                     "lib".into(),
                     project("libs/lib", vec![Either9::B("{projectRoot}/**/*".into())]),
@@ -655,12 +656,13 @@ mod continuous_inputs_tests {
     use crate::native::project_graph::types::{Project, Target};
     use crate::native::test_utils::{edges_to, task_graph};
     use crate::native::types::DepsOutputsInput;
+    use indexmap::IndexMap;
     use napi::bindgen_prelude::Either9;
 
     fn planner() -> HashPlanner {
         let project = |root: &str, target: &str, inputs| Project {
             root: root.into(),
-            targets: HashMap::from([(
+            targets: IndexMap::from([(
                 target.into(),
                 Target {
                     inputs: Some(inputs),
@@ -671,7 +673,7 @@ mod continuous_inputs_tests {
         };
         let files = || Either9::B("{projectRoot}/**/*".into());
         let graph = ProjectGraph {
-            nodes: HashMap::from([
+            nodes: IndexMap::from([
                 ("e2e".into(), project("apps/e2e", "e2e", vec![files()])),
                 (
                     "app".into(),

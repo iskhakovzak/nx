@@ -281,6 +281,7 @@ mod always_tests {
     use crate::native::types::{
         DepsOutputsInput, FileSetInput, InputsInput, JsInputs, JsonInput, NxJson,
     };
+    use indexmap::IndexMap;
     use napi::Either;
     use napi::bindgen_prelude::{Either9, External};
     use std::collections::HashMap;
@@ -350,7 +351,7 @@ mod always_tests {
     /// `targets` maps a task id to its inputs; every project lives at
     /// `libs/<name>`.
     fn planner(targets: Vec<(&str, Vec<JsInputs>)>, edges: &[(&str, &[&str])]) -> HashPlanner {
-        let mut nodes: HashMap<String, Project> = HashMap::new();
+        let mut nodes: IndexMap<String, Project> = IndexMap::new();
         for name in ["e2e", "e2e-plain", "app", "feature", "feature2"] {
             nodes.insert(
                 name.into(),
