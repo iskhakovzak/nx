@@ -785,6 +785,7 @@ export class IsolatedPlugin implements LoadedNxPlugin {
         if (configFiles.length === 0 && isReadTracingEnabled()) {
           // Nothing matched, so there is nothing to start a worker for.
           nodesCache.stamp = 'no-config-files';
+          trackRecording(nodesCache.storeUnmatched());
           return Promise.resolve([]);
         }
         return this.lookup(() => nodesCache.lookup(configFiles, ctx));
@@ -839,16 +840,11 @@ export class IsolatedPlugin implements LoadedNxPlugin {
             'createDependencies',
             depsCache,
             (trace) => {
-              const send = () => {
-                // A trace id means the result will be stored.
-                if (trace.traceId) {
-                  depsCache.pinFileMap(ctx);
-                }
-                return this.sendRequest('createDependencies', {
+              const send = () =>
+                this.sendRequest('createDependencies', {
                   context: ctx,
                   ...trace,
                 });
-              };
               // Inside the traced call, so its file reads count toward the entry.
               return depsFromCreateNodes
                 ? this.sendAfterCreateNodes(trace, send)
